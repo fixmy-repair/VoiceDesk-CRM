@@ -1,0 +1,10 @@
+.DS_Store
+.env*
+node_modules/
+*.zip
+*.pem
+*.key
+tags.json
+tags.previous.json
+voicedesk-notes.json
+customer-notes/

@@ -1,0 +1,46 @@
+gv-message-thread-list-item
+  .title
+  > gv-annotation[data-voicedesk-source]:has(+ [data-voicedesk-label]) {
+  display: none !important;
+}
+gv-message-thread-list-item [data-voicedesk-label] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+}
+gv-message-thread-list-item
+  :is(
+    .title,
+    .thread-info-content-call-info,
+    .thread-info-content,
+    .thread-info,
+    .thread-details
+  ):has([data-voicedesk-label]) {
+  height: auto !important;
+  max-height: none !important;
+  min-width: 0;
+}
+gv-message-thread-list-item .container:has([data-voicedesk-label]) {
+  padding-block: 7px !important;
+  box-sizing: border-box;
+  min-height: 76px;
+}
+html[data-voicedesk-hide-dialer]
+  .content-container:has(> gv-threads-view)
+  > gv-call-sidebar:has(
+    > .root > gv-in-call:only-child > gv-make-call-panel:only-child
+  ) {
+  display: none !important;
+}
+html[data-voicedesk-hide-dialer]
+  .content-container:has(
+    > gv-call-sidebar
+      > .root
+      > gv-in-call:only-child
+      > gv-make-call-panel:only-child
+  )
+  > gv-threads-view {
+  flex: 1 1 auto !important;
+  max-width: none !important;
+}

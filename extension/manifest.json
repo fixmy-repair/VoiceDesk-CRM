@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "VoiceDesk CRM for Google Voice",
+  "description": "View MyRepairApp repairs and manage customer tags and internal notes alongside Google Voice.",
+  "version": "0.23.7",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "storage", "alarms"],
+  "host_permissions": [
+    "https://voice.google.com/*",
+    "https://www.myrepairapp.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open VoiceDesk CRM"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://www.myrepairapp.com/api/v2/"
+  },
+  "commands": {
+    "launch-voice": {
+      "suggested_key": {
+        "default": "Alt+Shift+V",
+        "mac": "Alt+Shift+V"
+      },
+      "description": "Open Google Voice and VoiceDesk CRM"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://voice.google.com/*"],
+      "css": ["voice-labels.css"],
+      "js": ["voice-click.js", "voice-labels.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.myrepairapp.com/checkins/board*",
+        "https://myrepairapp.com/checkins/board*"
+      ],
+      "js": ["board.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

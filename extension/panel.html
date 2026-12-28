@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>VoiceDesk CRM</title
+  ><link rel="stylesheet" href="panel.css" />
+  <header id="mast">
+    <canvas id="lensArt" aria-hidden="true"></canvas>
+    <div class="brandRow">
+      <div id="brandIcon" aria-hidden="true">
+        <svg
+          id="brandMark"
+          viewBox="0 0 32 32"
+          width="28"
+          height="28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M9 5h14a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H14l-7 4v-5a6 6 0 0 1-4-5v-8a6 6 0 0 1 6-6Z"
+          />
+          <path d="M10 14v3m4-7v10m4-8v6m4-4v2" />
+        </svg>
+        <img id="brandImage" alt="" hidden />
+      </div>
+      <strong id="brandName">VoiceDesk CRM</strong>
+      <button id="preferences" aria-pressed="false">
+        <svg
+          aria-hidden="true"
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M3 6h3m5 0h10M3 18h10m5 0h3" />
+          <circle cx="8.5" cy="6" r="2.5" />
+          <circle cx="15.5" cy="18" r="2.5" /></svg
+        >Settings
+      </button>
+    </div>
+    <div class="tabs" id="primaryTabs" role="group" aria-label="Main views">
+      <button id="home" aria-pressed="true">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.85"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-5 3v-3.2A3 3 0 0 1 3 15V7a3 3 0 0 1 3-3Z"
+          />
+          <path d="M8 10v2m4-5v8m4-6v4" /></svg
+        >Voice</button
+      ><button id="customers" aria-pressed="false">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.85"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="9" cy="8" r="3.5" />
+          <path
+            d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 4 6"
+          /></svg
+        >Customers</button
+      ><button id="manage" aria-pressed="false">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.85"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 4h9l8 8a2 2 0 0 1 0 3l-6 6a2 2 0 0 1-3 0l-8-8Z" />
+          <circle cx="9" cy="9" r="1.2" /></svg
+        >Tags
+      </button>
+    </div>
+  </header>
+  <main id="workspace">
+    <nav id="queues" aria-label="Priority tags"></nav>
+    <p role="alert" id="notice"></p>
+    <section id="people" hidden>
+      <small>MyRepairApp &amp; local</small>
+      <h1>Customer manager</h1>
+      <div id="browsePeople">
+        <input
+          type="search"
+          id="query"
+          autocomplete="off"
+          aria-label="Search by name or phone"
+          placeholder="Search by name or phone"
+        />
+        <details id="filters">
+          <summary id="filterTitle">Filter by tag</summary>
+          <select id="filterMode" aria-label="Tag matching">
+            <option value="any">Any selected tag</option>
+            <option value="all">All selected tags</option>
+            <option value="untagged">No tags assigned</option>
+          </select>
+          <div class="choices" id="filterChoices"></div>
+        </details>
+        <div class="line">
+          <b id="found" aria-live="polite"></b
+          ><button id="clearFilters">Reset filters</button>
+        </div>
+        <div id="results"></div>
+        <button id="more" hidden>Show more</button>
+      </div>
+      <article id="personCard" hidden>
+        <form id="personForm">
+          <h2 id="sourceInfo"></h2>
+          <div id="localFields" hidden>
+            <label
+              >Name or nickname<input
+                id="editLocalName"
+                maxlength="100" /></label
+            ><label
+              >Email (optional)<input
+                type="email"
+                id="editLocalEmail"
+                maxlength="254" /></label
+            ><button type="button" id="personSync">
+              Sync saved contact to MyRepairApp
+            </button>
+          </div>
+          <p id="automaticPerson"></p>
+          <b>Manual tags</b>
+          <div id="personTags" class="choices"></div>
+          <div class="line">
+            <button class="primary" id="savePerson">Save</button
+            ><button type="button" id="cancelPerson">Cancel</button>
+          </div>
+        </form>
+      </article>
+      <p id="personFeedback" role="status"></p>
+    </section>
+
+    <section id="manager" hidden>
+      <small>MyRepairApp &amp; local</small>
+      <h1>Tag manager</h1>
+      <p>Select a tag to edit it or view its customers.</p>
+      <article>
+        <form id="manageForm">
+          <label for="labelName" id="formTitle">New tag</label>
+          <div class="line">
+            <input
+              id="labelName"
+              required
+              maxlength="40"
+              autocomplete="off"
+              placeholder="Tag name"
+            />
+            <input
+              id="labelColor"
+              type="color"
+              value="#9ce7d6"
+              aria-label="Choose tag color"
+            />
+          </div>
+          <div class="line">
+            <label class="ruleLabel"
+              >Apply automatically when<select id="rule"></select
+            ></label>
+          </div>
+          <label class="syncOption"
+            ><input type="checkbox" id="pinTag" />Show as a quick tab</label
+          >
+          <div class="line">
+            <button class="primary" id="commit">Create tag</button
+            ><button type="button" id="cancelEdit" hidden>Cancel</button>
+            <button type="button" id="deleteTag" hidden>Delete</button>
+          </div>
+        </form>
+        <section id="warning" hidden>
+          <strong>Delete tag?</strong>
+          <p id="impact"></p>
+          <div class="line">
+            <button id="confirmDelete">Delete tag</button
+            ><button id="keep">Cancel</button>
+          </div>
+        </section>
+        <p role="status" id="feedback"></p>
+      </article>
+      <label for="filterTags" id="totalTags">Saved tags</label>
+      <input
+        type="search"
+        id="filterTags"
+        placeholder="Search tags"
+        autocomplete="off"
+      />
+      <section id="tagMembers"></section>
+      <div id="tagList"></div>
+    </section>
+    <dialog id="leadDialog" aria-labelledby="syncHeading">
+      <h2 id="syncHeading">Sync to MyRepairApp</h2>
+      <p id="syncIdentity"></p>
+      <p id="syncStatus" role="status"></p>
+      <div id="syncNames" hidden>
+        <label>First name<input id="syncFirst" maxlength="100" /></label
+        ><label>Last name<input id="syncLast" maxlength="100" /></label>
+        <label>Phone<input id="syncPhone" type="tel" maxlength="48" /></label>
+        <label
+          >Email (optional)<input
+            id="syncEmail"
+            type="email"
+            autocomplete="off"
+            maxlength="254"
+        /></label>
+        <details id="syncExtras">
+          <summary>Additional customer details</summary>
+          <label
+            >Tax exempt<select id="syncTax">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select></label
+          >
+          <fieldset>
+            <legend>Preferred contact methods</legend>
+            <label class="syncOption"
+              ><input type="checkbox" id="preferPhone" />Phone</label
+            >
+            <label class="syncOption"
+              ><input type="checkbox" id="preferEmail" />Email</label
+            >
+          </fieldset>
+
+          <label
+            >Country code<input id="syncCountry" maxlength="2" placeholder="US"
+          /></label>
+          <label>Company<input id="sync_company" maxlength="120" /></label>
+          <label
+            >Street address<input id="sync_street1" maxlength="160"
+          /></label>
+          <label
+            >Address line 2<input id="sync_street2" maxlength="160"
+          /></label>
+          <label>City<input id="sync_city" maxlength="100" /></label>
+          <label>State<input id="sync_state" maxlength="60" /></label>
+          <label
+            >Postal code<input id="sync_postalCode" maxlength="24"
+          /></label>
+          <label
+            >Billing agent<input id="sync_billingAgent" maxlength="100"
+          /></label>
+          <label
+            >Net terms (days)<input
+              id="sync_netTerms"
+              inputmode="numeric"
+              maxlength="5"
+          /></label>
+        </details>
+        <p id="syncWebHelp" hidden>
+          Prefer the website? Open
+          <a
+            href="https://www.myrepairapp.com/customers"
+            target="_blank"
+            rel="noopener noreferrer"
+            >MyRepairApp Customers</a
+          >, select New customer and save there. Then close this dialog and sync
+          again to link the existing record.
+        </p>
+      </div>
+      <p>
+        Tags stay in VoiceDesk and follow the linked customer. This replaces the
+        local contact with the MyRepairApp record. Queued notes will copy to the
+        next new repair after sync, off invoice. Device-only notes stay private.
+      </p>
+      <div class="logoActions">
+        <button id="cancelSync">Cancel</button
+        ><button id="confirmSync" class="primary" disabled>Confirm</button>
+      </div>
+    </dialog>
+    <div id="customerView">
+      <article aria-live="polite">
+        <small id="state"></small>
+        <h1 id="name">Checking tab…</h1>
+        <div id="chips" role="group" aria-label="Assigned tags"></div>
+        <p id="detail"></p>
+        <p id="autoHint"></p>
+        <form id="newLocal" hidden>
+          <label>Phone<input id="localPhone" readonly /></label>
+          <label
+            >Name or nickname<input
+              id="localName"
+              maxlength="100"
+              placeholder="Optional for follow-ups"
+          /></label>
+          <label
+            >Email (optional)<input
+              type="email"
+              id="localEmail"
+              maxlength="254"
+          /></label>
+          <button class="primary" id="saveLocal">Save locally</button>
+          <p>
+            Keep this contact in Chrome and your selected backup folder. Sync
+            only when you choose.
+          </p>
+        </form>
+        <div class="logoActions" id="localActions" hidden>
+          <button id="editLocal">Edit local contact</button
+          ><button id="syncLocal" class="primary">Sync to MyRepairApp</button>
+        </div>
+        <section id="repairs" hidden>
+          <div class="repairHead">
+            <b>Open repairs</b
+            ><button
+              type="button"
+              id="refreshRepairs"
+              aria-label="Refresh open repairs"
+            >
+              Refresh
+            </button>
+          </div>
+          <div id="repairLoading" role="status" hidden>
+            <span aria-hidden="true"></span>
+            <div>
+              <b>Loading open repairs…</b><small>Checking MyRepairApp</small>
+            </div>
+          </div>
+          <div id="repairList"></div>
+          <p role="status" id="repairNote"></p>
+        </section>
+        <div id="conversationNotes">
+          <section id="notes" hidden>
+            <div class="repairHead">
+              <label for="noteTarget">Notes</label>
+              <button type="button" id="noteReload">Reload notes</button>
+            </div>
+            <select id="noteTarget"></select>
+            <p id="noteScope"></p>
+            <div
+              id="noteList"
+              tabindex="0"
+              aria-label="Saved notes"
+              role="region"
+            ></div>
+            <textarea
+              id="noteText"
+              rows="3"
+              maxlength="4000"
+              aria-label="New note"
+              placeholder="Part, color, supplier or next step…"
+            ></textarea>
+            <label id="queueRow" class="syncOption" hidden
+              ><input type="checkbox" id="queueNote" />Copy to the next repair
+              ticket · Off invoice</label
+            >
+            <button id="saveNote" class="primary" type="button" disabled>
+              Add note
+            </button>
+            <p role="status" id="noteStatus"></p>
+          </section>
+        </div>
+        <section id="editor" hidden>
+          <label for="reuse">Choose a tag</label>
+          <select id="reuse"></select>
+          <form id="add">
+            <input
+              id="tag"
+              required
+              maxlength="40"
+              aria-label="New tag name"
+              placeholder="New tag"
+              autocomplete="off"
+            /><input
+              type="color"
+              id="color"
+              aria-label="Tag color"
+              title="Choose a color for this tag across all customers"
+              value="#9ce7d6"
+            /><button id="apply" class="primary">Add</button>
+          </form>
+          <p id="hint"></p>
+        </section>
+      </article>
+    </div>
+    <section id="settings" hidden>
+      <h1>Settings</h1>
+      <article>
+        <h2>Connection</h2>
+        <div class="connection" id="directoryStatus">
+          <p id="status" role="status"></p>
+          <button id="reload" title="Refresh customers from MyRepairApp">
+            Refresh now
+          </button>
+        </div>
+
+        <label for="apiKey">MyRepairApp API key</label>
+        <input
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="none"
+          id="apiKey"
+          maxlength="4096"
+          placeholder="Paste MyRepairApp API key"
+        />
+        <div class="logoActions">
+          <button type="button" id="testKey" class="primary">
+            Test &amp; save
+          </button>
+          <button type="button" id="forgetKey" hidden>Remove key</button>
+        </div>
+        <p id="connectionNote" role="status"></p>
+        <p>
+          Use one shop per profile. The key stays out of backups. For encrypted
+          storage, enter a unique passphrase before saving or protect your
+          existing key below. Leaving it blank on first setup stores the key
+          unencrypted.
+        </p>
+        <label for="keyPhrase">Key passphrase</label>
+        <input
+          type="password"
+          id="keyPhrase"
+          autocomplete="off"
+          placeholder="At least 12 characters"
+          maxlength="256"
+        />
+        <label id="confirmLabel"
+          >Confirm new passphrase<input
+            type="password"
+            id="keyConfirm"
+            autocomplete="off"
+            maxlength="256"
+        /></label>
+        <button type="button" id="protectKey" hidden>Protect saved key</button>
+        <button type="button" id="unlockKey" hidden>Unlock</button>
+        <button type="button" id="lockKey" hidden>Lock now</button>
+        <p>
+          With encryption, unlock after restarting Chrome or reloading the
+          extension. Background checks pause while locked. If you forget the
+          passphrase, replace the API key.
+        </p>
+        <label
+          >Voice account index<input
+            id="account"
+            inputmode="numeric"
+            maxlength="3"
+            value="0"
+        /></label>
+        <p>
+          Set automatically from the active Voice tab. Use 0 for /u/0/ or 1 for
+          /u/1/.
+        </p>
+      </article>
+      <article>
+        <h2>Experimental Features</h2>
+        <label class="syncOption"
+          ><input id="voiceLabels" type="checkbox" />Show customer names and
+          tags in Google Voice</label
+        >
+        <p id="labelsStatus" role="status">
+          For numbered conversations in the Messages list only.
+        </p>
+        <label class="syncOption"
+          ><input type="checkbox" id="hideDialer" />Force hide the dialer
+          column</label
+        >
+        <p id="dialerStatus">
+          Hide the idle dialer in Messages. Call controls remain available
+          during calls.
+        </p>
+        <dialog id="riskDialog" aria-labelledby="riskTitle">
+          <h2 id="riskTitle">Show CRM data in Voice?</h2>
+          <p>
+            Google Voice prohibits data mining. Automatically matching visible
+            phone numbers may violate Google's terms and could put your account
+            at risk. Accepting this warning does not grant Google’s approval.
+          </p>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://support.google.com/voice/answer/9230450?hl=en"
+            >Google Voice Acceptable Use Policy ↗</a
+          >
+          <p id="scopeNote"></p>
+          <p>
+            Matching happens locally. Names and tags will appear on the page and
+            could be visible to others, including during screen sharing. No
+            messages, calls or contact changes are made.
+          </p>
+          <label class="syncOption"
+            ><input type="checkbox" id="acceptRisk" />I understand and accept
+            these risks.</label
+          >
+          <div class="logoActions">
+            <button type="button" id="cancelLabels">Cancel</button
+            ><button type="button" class="primary" id="enableLabels" disabled>
+              Enable
+            </button>
+          </div>
+        </dialog>
+      </article>
+      <article>
+        <h2>Tags and customer notes</h2>
+        <p>
+          Choose a private folder to keep tags and notes after uninstalling. To
+          recover existing data, choose your previous VoiceDesk CRM folder.
+          Reconnect the same folder after reinstalling.
+        </p>
+        <button id="chooseBackup" type="button">Choose backup folder</button>
+        <p role="status" id="backupStatus"></p>
+        <button type="button" id="retryBackup">Check backup</button>
+      </article>
+
+      <article>
+        <h2>Appearance</h2>
+        <label for="theme">Theme</label
+        ><select id="theme">
+          <option value="default">Default</option>
+          <option value="glass">Glassmorphism</option>
+          <option value="soft">Neumorphism</option>
+        </select>
+        <label for="colorMode">Color mode</label>
+        <select id="colorMode" aria-describedby="modeNote">
+          <option value="system">Follow system</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <p id="modeNote" role="status"></p>
+        <section class="palette" aria-label="Light colors">
+          <div class="paletteHead">
+            <b>Light colors</b><span id="lightActive" hidden>Active</span
+            ><button
+              id="lightReset"
+              type="button"
+              aria-label="Reset light colors"
+            >
+              Reset
+            </button>
+          </div>
+          <div class="swatches">
+            <label
+              >Header<input
+                type="color"
+                id="light_headerColor"
+                aria-label="Light header color" /></label
+            ><label
+              >Accent<input
+                type="color"
+                id="light_accentColor"
+                aria-label="Light accent color" /></label
+            ><label
+              >Logo base<input
+                type="color"
+                id="light_logoColor"
+                aria-label="Light logo color"
+            /></label>
+            <label
+              >Background<input
+                type="color"
+                id="light_backgroundColor"
+                aria-label="Light background color" /></label
+            ><label
+              >Cards<input
+                type="color"
+                id="light_surfaceColor"
+                aria-label="Light cards color" /></label
+            ><label
+              >Fields<input
+                type="color"
+                id="light_fieldColor"
+                aria-label="Light fields color" /></label
+            ><label
+              >Text<input
+                type="color"
+                id="light_textColor"
+                aria-label="Light text color" /></label
+            ><label
+              >Secondary<input
+                type="color"
+                id="light_mutedColor"
+                aria-label="Light secondary color" /></label
+            ><label
+              >Links<input
+                type="color"
+                id="light_linkColor"
+                aria-label="Light links color"
+            /></label>
+          </div>
+          <div class="opacityRow">
+            <label for="light_logoOpacity">Logo background opacity</label
+            ><output id="lightOpacityValue" for="light_logoOpacity"></output>
+            <input
+              type="range"
+              id="light_logoOpacity"
+              min="0"
+              max="100"
+              step="1"
+              aria-label="Light logo background opacity"
+            />
+          </div>
+        </section>
+        <section class="palette" aria-label="Dark colors">
+          <div class="paletteHead">
+            <b>Dark colors</b><span id="darkActive" hidden>Active</span
+            ><button
+              id="darkReset"
+              type="button"
+              aria-label="Reset dark colors"
+            >
+              Reset
+            </button>
+          </div>
+          <div class="swatches">
+            <label
+              >Header<input
+                type="color"
+                id="dark_headerColor"
+                aria-label="Dark header color" /></label
+            ><label
+              >Accent<input
+                type="color"
+                id="dark_accentColor"
+                aria-label="Dark accent color" /></label
+            ><label
+              >Logo base<input
+                type="color"
+                id="dark_logoColor"
+                aria-label="Dark logo color"
+            /></label>
+            <label
+              >Background<input
+                type="color"
+                id="dark_backgroundColor"
+                aria-label="Dark background color" /></label
+            ><label
+              >Cards<input
+                type="color"
+                id="dark_surfaceColor"
+                aria-label="Dark cards color" /></label
+            ><label
+              >Fields<input
+                type="color"
+                id="dark_fieldColor"
+                aria-label="Dark fields color" /></label
+            ><label
+              >Text<input
+                type="color"
+                id="dark_textColor"
+                aria-label="Dark text color" /></label
+            ><label
+              >Secondary<input
+                type="color"
+                id="dark_mutedColor"
+                aria-label="Dark secondary color" /></label
+            ><label
+              >Links<input
+                type="color"
+                id="dark_linkColor"
+                aria-label="Dark links color"
+            /></label>
+          </div>
+          <div class="opacityRow">
+            <label for="dark_logoOpacity">Logo background opacity</label
+            ><output id="darkOpacityValue" for="dark_logoOpacity"></output>
+            <input
+              type="range"
+              id="dark_logoOpacity"
+              min="0"
+              max="100"
+              step="1"
+              aria-label="Dark logo background opacity"
+            />
+          </div>
+        </section>
+        <button type="button" id="resetColors">Reset colors</button>
+        <p>
+          Resets both palettes for this theme. Your logo, name and mode stay the
+          same.
+        </p>
+        <label
+          >Sidebar name<input
+            id="brand"
+            maxlength="32"
+            placeholder="VoiceDesk CRM"
+        /></label>
+        <div class="logoActions">
+          <button id="chooseLogo">Upload logo</button
+          ><button id="clearLogo">Use default icon</button>
+        </div>
+        <input
+          id="logoFile"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+        />
+        <p>
+          PNG, JPEG or WebP up to 2 MB. The logo stays in this Chrome profile.
+        </p>
+        <button id="resetStyle">Reset appearance</button>
+        <p id="styleNote" role="status"></p>
+      </article>
+      <article>
+        <h2>Background checks</h2>
+        <label class="syncOption"
+          ><input type="checkbox" id="backgroundEnabled" checked />Check open
+          repairs and repair history in the background</label
+        >
+        <p id="backgroundStatus" role="status"></p>
+        <details id="checkDirectory">
+          <summary>Run an extra check now</summary>
+          <p>
+            Returning Customer updates automatically. To run an extra check,
+            keep the sidebar open during this read-only check.
+          </p>
+          <button id="scan" type="button">Check all customers</button>
+          <p id="scanProgress" role="status"></p>
+        </details>
+      </article>
+    </section>
+  </main>
+  <div aria-live="polite" aria-atomic="true">
+    <div id="toast" hidden>
+      <svg
+        width="20"
+        height="20"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="m7.8 12 2.9 3 5.5-6" />
+      </svg>
+      <span id="toastMessage"></span>
+      <button id="dismissToast" type="button" aria-label="Dismiss confirmation">
+        ×
+      </button>
+    </div>
+  </div>
+  <script type="module" src="panel.js"></script>
+</html>
